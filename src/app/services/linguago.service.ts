@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { map, Observable, switchMap } from 'rxjs';
+import { map, Observable, switchMap, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ILanguage, ITranslation, ITranslator } from '../interfaces/global-transation-interfaces';
 import { SettingsService } from './settings.service';
@@ -30,7 +30,7 @@ export class LinguagoService implements ITranslator {
 
         return this.http.post<ITranslation>(
           `${environment.apiUrl}/translate?translator=${translator}`,
-          { source, target, text }
+          { source, target, text, translator }
         ).pipe(
           map((t) => ({ ...t, translator }))
         );

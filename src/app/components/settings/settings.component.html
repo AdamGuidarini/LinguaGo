@@ -9,7 +9,7 @@
         <mat-radio-button value="google">Google (<span>{{ 'Settings.Unofficial' | transloco }}</span>)</mat-radio-button>
       </mat-radio-group>
     </div>
-    <div class="card" style="display: flex; flex-direction: column;">
+    <!-- <div class="card" style="display: flex; flex-direction: column;">
       <mat-label>{{ 'Settings.LibreTranslate Settings' | transloco }}</mat-label>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'Settings.URL' | transloco }}</mat-label>
@@ -21,7 +21,7 @@
         <input matInput #key type="text" [disabled]="vm.selectedTranslator !== 'libretranslate'"
           [value]="vm.libreTranslateKey" (input)="libreTranslateKeySubject.next(key.value)">
       </mat-form-field>
-    </div>
+    </div> -->
     <div class="card">
       <mat-label>{{ 'Settings.Data' | transloco }}</mat-label>
       <div style="display: flex; flex-direction: column; gap: 10px;">
