@@ -26,10 +26,9 @@ import {
 import { ILanguage, ITranslator } from '../../interfaces/global-transation-interfaces';
 import { Transaltor } from '../../interfaces/settings-interfaces';
 import { TranslatorPipe } from '../../pipes/translator.pipe';
-import { ApertiumService } from '../../services/apertium.service';
 import { DataService } from '../../services/data.service';
 import { GoogleTranslateService } from '../../services/google.service';
-import { LibreTranslateService } from '../../services/libre-translate.service';
+import { LinguagoService } from '../../services/linguago.service';
 import { SettingsService } from '../../services/settings.service';
 import { TabsService } from '../../services/tabs.service';
 
@@ -51,8 +50,7 @@ import { TabsService } from '../../services/tabs.service';
 })
 export class TranslationComponent {
   constructor(
-    private apertiumService: ApertiumService,
-    private libreTranslateService: LibreTranslateService,
+    private linguagoService: LinguagoService,
     private googleTranslateService: GoogleTranslateService,
     private settingsService: SettingsService,
     private tabsService: TabsService,
@@ -91,14 +89,10 @@ export class TranslationComponent {
         case Transaltor.GOOGLE:
           langs = this.googleTranslateService.getLanguages();
           break;
-        case Transaltor.LIBRETRANSLATE:
-          langs = this.libreTranslateService.getLanguages();
-          break;
         case Transaltor.APERTIUM:
+        case Transaltor.LIBRETRANSLATE:
         default:
-          langs = this.apertiumService.getLanguages().pipe(
-            map((langs) => langs.filter((lang) => !!lang.name))
-          );
+          langs = this.linguagoService.getLanguages();
       }
 
       return langs.pipe(
@@ -163,12 +157,10 @@ export class TranslationComponent {
         case Transaltor.GOOGLE:
           service = this.googleTranslateService;
           break;
-        case Transaltor.LIBRETRANSLATE:
-          service = this.libreTranslateService;
-          break;
         case Transaltor.APERTIUM:
+        case Transaltor.LIBRETRANSLATE:
         default:
-          service = this.apertiumService;
+          service = this.linguagoService;
       }
 
       return service.translate(source, target, textToTranslate).pipe(

@@ -3,13 +3,16 @@
   "version": "0.1.4",
   "scripts": {
     "build:background": "esbuild src/extension-actions/background.ts --bundle --minify --format=iife --target=firefox115 --outfile=dist/lingua-go/browser/extension-actions/background.js",
+    "build:background:dev": "esbuild src/extension-actions/background.ts --bundle --sourcemap --format=iife --target=firefox115 --outfile=dist/lingua-go/browser/extension-actions/background.js",
     "build": "ng build --aot && yarn build:background && cp ./src/metadata.json ./dist/lingua-go/browser && npx web-ext build -s ./dist/lingua-go/browser -o",
+    "build:dev": "ng build --configuration development && yarn build:background:dev && cp ./src/metadata.json ./dist/lingua-go/browser",
     "start": "web-ext run -t firefox-desktop --devtools -s ./dist/lingua-go/browser",
+    "start:dev": "yarn build:dev && yarn start",
     "test": "ng test --watch=false",
     "test:watch": "ng test",
     "test:coverage": "ng test --watch=false --coverage",
     "lint": "ng lint",
-    "clean": "rm -r dist",
+    "clean": "rm -r dist/ node_modules/ coverage/ .angular/ web-ext-artifacts/ *.zip",
     "package": "cd dist/lingua-go/browser && zip -r -FS ../../../linguago.$npm_package_version.zip . -x '*.map'",
     "package:source": "zip -r -FS ./linguago-source.$npm_package_version.zip . -x '*.git*' 'node_modules/*' 'dist/*' 'coverage/*' 'web-ext-artifacts/*' '*.zip'"
   },

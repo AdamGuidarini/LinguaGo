@@ -1,7 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { ApertiumService } from '../services/apertium.service';
-import { LibreTranslateService } from '../services/libre-translate.service';
 import { GoogleTranslateService } from '../services/google.service';
+import { LinguagoService } from '../services/linguago.service';
 import { Transaltor } from '../interfaces/settings-interfaces';
 import { map, Observable, of } from 'rxjs';
 import { ITranslator } from '../interfaces/global-transation-interfaces';
@@ -12,8 +11,7 @@ import { ITranslator } from '../interfaces/global-transation-interfaces';
 })
 export class LanguageNamePipe implements PipeTransform {
   constructor(
-    private apertiumService: ApertiumService,
-    private libreTranslateService: LibreTranslateService,
+    private linguagoService: LinguagoService,
     private googleTranslateService: GoogleTranslateService
   ) {}
 
@@ -22,10 +20,8 @@ export class LanguageNamePipe implements PipeTransform {
 
     switch (transaltor) {
       case Transaltor.APERTIUM:
-        service = this.apertiumService;
-        break;
       case Transaltor.LIBRETRANSLATE:
-        service = this.libreTranslateService;
+        service = this.linguagoService;
         break;
       case Transaltor.GOOGLE:
         service = this.googleTranslateService;

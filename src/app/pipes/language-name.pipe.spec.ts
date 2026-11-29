@@ -1,15 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 import { LanguageNamePipe } from './language-name.pipe';
-import { ApertiumService } from '../services/apertium.service';
-import { LibreTranslateService } from '../services/libre-translate.service';
 import { GoogleTranslateService } from '../services/google.service';
+import { LinguagoService } from '../services/linguago.service';
 import { ILanguage } from '../interfaces/global-transation-interfaces';
 import { firstValueFrom, of } from 'rxjs';
 import { Transaltor } from '../interfaces/settings-interfaces';
 
-const mockApertiumSerivce = mock<ApertiumService>();
-const mockLibreTranslateService = mock<LibreTranslateService>();
+const mockLinguagoService = mock<LinguagoService>();
 const mockGoogleTranslateSerivce = mock<GoogleTranslateService>();
 
 describe('LanguageNamePipe', () => {
@@ -24,8 +22,7 @@ describe('LanguageNamePipe', () => {
     ];
 
     pipe = new LanguageNamePipe(
-      mockApertiumSerivce,
-      mockLibreTranslateService,
+      mockLinguagoService,
       mockGoogleTranslateSerivce
     );
   });
@@ -36,7 +33,7 @@ describe('LanguageNamePipe', () => {
 
   describe('transform method', () => {
     it('should name for the lang code - Apertium', async () => {
-      mockApertiumSerivce.getLanguages.mockReturnValue(
+      mockLinguagoService.getLanguages.mockReturnValue(
         of(mockLangs)
       );
 
@@ -50,7 +47,7 @@ describe('LanguageNamePipe', () => {
     });
 
     it('should name for the lang code - LibreTranslate', async () => {
-      mockLibreTranslateService.getLanguages.mockReturnValue(
+      mockLinguagoService.getLanguages.mockReturnValue(
         of(mockLangs)
       );
 
