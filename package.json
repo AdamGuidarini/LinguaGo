@@ -44,7 +44,7 @@
     "@hirez_io/observer-spy": "^2.2.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/luxon": "^3.7.6",
-    "@types/node": "^24.0.15",
+    "@types/node": "^26.6.11",
     "@types/webextension-polyfill": "^0.12.6",
     "@vitest/coverage-v8": "^5.0.5",
     "angular-eslint": "22.6.0",
