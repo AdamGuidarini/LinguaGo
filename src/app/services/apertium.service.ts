@@ -6,6 +6,7 @@ import { ILanguage, ITranslation, ITranslator } from '../interfaces/global-trans
 import { Transaltor } from '../interfaces/settings-interfaces';
 
 /**
+ * @deprecated replaced with LinguaGo API
  * Serivce using Aprtium APY for translations.
  * 
  * For more informations, see: https://wiki.apertium.org/wiki/Apertium-apy

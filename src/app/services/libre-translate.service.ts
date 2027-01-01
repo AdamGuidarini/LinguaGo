@@ -8,6 +8,7 @@ import { Transaltor } from '../interfaces/settings-interfaces';
 
 
 /**
+ * @deprecated Replaced with dedicated LinguaGo API
  * A service to allow translations through the LibreTranslate open source translator.
  * 
  * For more information: https://libretranslate.com/
