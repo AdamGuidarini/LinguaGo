@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { map, Observable, switchMap, tap } from 'rxjs';
+import { catchError, map, Observable, shareReplay, switchMap, take, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ILanguage, ITranslation, ITranslator } from '../interfaces/global-transation-interfaces';
 import { SettingsService } from './settings.service';
@@ -10,16 +10,39 @@ import { Transaltor } from '../interfaces/settings-interfaces';
   providedIn: 'root'
 })
 export class LinguagoService implements ITranslator {
+  private readonly languageRequests = new Map<Transaltor, Observable<ILanguage[]>>();
+
   constructor(
     private http: HttpClient,
     private settings: SettingsService
   ) { }
 
-  getLanguages(): Observable<ILanguage[]> {
+  getLanguages(translator?: Transaltor): Observable<ILanguage[]> {
     return this.settings.getSettings().pipe(
-      switchMap((s) => this.http.get<ILanguage[]>(
-        `${environment.apiUrl}/languages?translator=${s.translator || Transaltor.APERTIUM}`
-      ))
+      take(1),
+      switchMap((s) => {
+        const selectedTranslator = translator || s.translator || Transaltor.APERTIUM;
+        const cachedRequest = this.languageRequests.get(selectedTranslator);
+
+        if (cachedRequest) {
+          return cachedRequest;
+        }
+
+        const request = this.http.get<ILanguage[]>(
+          `${environment.apiUrl}/languages?translator=${selectedTranslator}`
+        ).pipe(
+          catchError((err: unknown) => {
+            this.languageRequests.delete(selectedTranslator);
+
+            return throwError(() => err);
+          }),
+          shareReplay(1)
+        );
+
+        this.languageRequests.set(selectedTranslator, request);
+
+        return request;
+      })
     );
   }
 

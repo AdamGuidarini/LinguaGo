@@ -44,6 +44,7 @@ describe('LanguageNamePipe', () => {
       expect(retVal).toBe(
         mockLangs[0].name
       );
+      expect(mockLinguagoService.getLanguages).toHaveBeenLastCalledWith(Transaltor.APERTIUM);
     });
 
     it('should name for the lang code - LibreTranslate', async () => {
@@ -58,6 +59,7 @@ describe('LanguageNamePipe', () => {
       expect(retVal).toBe(
         mockLangs[0].name
       );
+      expect(mockLinguagoService.getLanguages).toHaveBeenLastCalledWith(Transaltor.LIBRETRANSLATE);
     });
 
     it('should name for the lang code - Google', async () => {

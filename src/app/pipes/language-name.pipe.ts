@@ -30,7 +30,7 @@ export class LanguageNamePipe implements PipeTransform {
         return of('');
     }
 
-    return service.getLanguages().pipe(
+    return service.getLanguages(transaltor).pipe(
       map((langs) => langs.find((l) => l.code === value)?.name || value)
     );
   }

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { subscribeSpyTo } from '@hirez_io/observer-spy';
 import { mock } from 'vitest-mock-extended';
@@ -199,6 +199,8 @@ describe('TranslationComponent', () => {
 
   describe('translate$ stream', () => {
     beforeEach(() => {
+      vi.useFakeTimers();
+
       mockLinguagoService.translate.mockReturnValue(
         of({ result: 'Hola' } as any)
       );
@@ -207,6 +209,10 @@ describe('TranslationComponent', () => {
       );
 
       mockTabsService.changeTab(0);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
     });
 
     it('should not translate if there is no source', async () => {
@@ -227,6 +233,7 @@ describe('TranslationComponent', () => {
       component.sourceSubject.next('eng');
       component.targetSubject.next('spa');
       component.textToTranslateSubject.next('Hello');
+      vi.advanceTimersByTime(400);
       component.translateSubject.next();
 
       expect(sub.getValues().find((res) => res)).toStrictEqual({ result: 'Hola', key: expect.any(String), timestamp: expect.stringContaining(':') });
@@ -243,6 +250,7 @@ describe('TranslationComponent', () => {
       component.sourceSubject.next('eng');
       component.targetSubject.next('it');
       component.textToTranslateSubject.next('Hello');
+      vi.advanceTimersByTime(400);
       component.translateSubject.next();
 
       expect(sub.getValues().find((res) => res)).toStrictEqual({ result: 'Salve', key: expect.any(String), timestamp: expect.stringContaining(':') });
@@ -256,6 +264,7 @@ describe('TranslationComponent', () => {
       component.sourceSubject.next('eng');
       component.targetSubject.next('nl');
       component.textToTranslateSubject.next('Hello');
+      vi.advanceTimersByTime(400);
       component.translateSubject.next();
 
       expect(sub.getLastValue()).toStrictEqual(
@@ -276,6 +285,7 @@ describe('TranslationComponent', () => {
       component.sourceSubject.next('eng');
       component.targetSubject.next('nl');
       component.textToTranslateSubject.next('Hello');
+      vi.advanceTimersByTime(400);
       component.translateSubject.next();
 
       expect(sub.getLastValue()).toBe('Translation failed with error: Oh no!');
