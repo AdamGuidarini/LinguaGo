@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { mock, MockProxy } from 'vitest-mock-extended';
 import { HttpClient } from '@angular/common/http';
 import { subscribeSpyTo } from '@hirez_io/observer-spy';
@@ -17,6 +17,8 @@ describe('LinguagoService', () => {
   let mockSettingsService: MockProxy<SettingsService>;
 
   beforeEach(() => {
+    environment.apiKey = '';
+
     mockHttpClient.get.mockReset();
     mockHttpClient.post.mockReset();
 
@@ -25,6 +27,10 @@ describe('LinguagoService', () => {
     mockSettingsService.getSettings.mockReturnValue(mockSettingsBS.asObservable());
 
     service = new LinguagoService(mockHttpClient, mockSettingsService);
+  });
+
+  afterEach(() => {
+    environment.apiKey = '';
   });
 
   it('should be created', () => {
@@ -38,7 +44,8 @@ describe('LinguagoService', () => {
       subscribeSpyTo(service.getLanguages());
 
       expect(mockHttpClient.get).toHaveBeenLastCalledWith(
-        `${environment.apiUrl}/languages?translator=${Transaltor.APERTIUM}`
+        `${environment.apiUrl}/languages?translator=${Transaltor.APERTIUM}`,
+        { headers: {} }
       );
     });
 
@@ -49,7 +56,8 @@ describe('LinguagoService', () => {
       subscribeSpyTo(service.getLanguages());
 
       expect(mockHttpClient.get).toHaveBeenLastCalledWith(
-        `${environment.apiUrl}/languages?translator=${Transaltor.APERTIUM}`
+        `${environment.apiUrl}/languages?translator=${Transaltor.APERTIUM}`,
+        { headers: {} }
       );
     });
 
@@ -59,7 +67,20 @@ describe('LinguagoService', () => {
       subscribeSpyTo(service.getLanguages(Transaltor.LIBRETRANSLATE));
 
       expect(mockHttpClient.get).toHaveBeenLastCalledWith(
-        `${environment.apiUrl}/languages?translator=${Transaltor.LIBRETRANSLATE}`
+        `${environment.apiUrl}/languages?translator=${Transaltor.LIBRETRANSLATE}`,
+        { headers: {} }
+      );
+    });
+
+    it('should send the configured API key with language requests', () => {
+      environment.apiKey = 'test-key';
+      mockHttpClient.get.mockReturnValue(of([] as ILanguage[]));
+
+      subscribeSpyTo(service.getLanguages());
+
+      expect(mockHttpClient.get).toHaveBeenLastCalledWith(
+        `${environment.apiUrl}/languages?translator=${Transaltor.APERTIUM}`,
+        { headers: { 'x-api-key': 'test-key' } }
       );
     });
 
@@ -122,7 +143,8 @@ describe('LinguagoService', () => {
 
       expect(mockHttpClient.post).toHaveBeenLastCalledWith(
         `${environment.apiUrl}/translate?translator=${Transaltor.APERTIUM}`,
-        { source: 'eng', target: 'spa', text: 'Hello', translator: Transaltor.APERTIUM }
+        { source: 'eng', target: 'spa', text: 'Hello', translator: Transaltor.APERTIUM },
+        { headers: {} }
       );
       expect(sub.getFirstValue()).toStrictEqual({
         source: 'eng',
@@ -131,6 +153,24 @@ describe('LinguagoService', () => {
         original: 'Hello',
         translator: Transaltor.APERTIUM
       });
+    });
+
+    it('should send the configured API key with translation requests', () => {
+      environment.apiKey = 'test-key';
+      mockHttpClient.post.mockReturnValue(of({
+        source: 'eng',
+        target: 'spa',
+        result: 'Hola',
+        original: 'Hello'
+      }));
+
+      subscribeSpyTo(service.translate('eng', 'spa', 'Hello'));
+
+      expect(mockHttpClient.post).toHaveBeenLastCalledWith(
+        `${environment.apiUrl}/translate?translator=${Transaltor.APERTIUM}`,
+        { source: 'eng', target: 'spa', text: 'Hello', translator: Transaltor.APERTIUM },
+        { headers: { 'x-api-key': 'test-key' } }
+      );
     });
   });
 });

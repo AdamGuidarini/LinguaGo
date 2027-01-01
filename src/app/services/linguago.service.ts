@@ -17,6 +17,12 @@ export class LinguagoService implements ITranslator {
     private settings: SettingsService
   ) { }
 
+  private get apiOptions(): { headers: Record<string, string> } {
+    return {
+      headers: environment.apiKey ? { 'x-api-key': environment.apiKey } : {}
+    };
+  }
+
   getLanguages(translator?: Transaltor): Observable<ILanguage[]> {
     return this.settings.getSettings().pipe(
       take(1),
@@ -29,7 +35,8 @@ export class LinguagoService implements ITranslator {
         }
 
         const request = this.http.get<ILanguage[]>(
-          `${environment.apiUrl}/languages?translator=${selectedTranslator}`
+          `${environment.apiUrl}/languages?translator=${selectedTranslator}`,
+          this.apiOptions
         ).pipe(
           catchError((err: unknown) => {
             this.languageRequests.delete(selectedTranslator);
@@ -53,7 +60,8 @@ export class LinguagoService implements ITranslator {
 
         return this.http.post<ITranslation>(
           `${environment.apiUrl}/translate?translator=${translator}`,
-          { source, target, text, translator }
+          { source, target, text, translator },
+          this.apiOptions
         ).pipe(
           map((t) => ({ ...t, translator }))
         );
