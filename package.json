@@ -1,6 +1,6 @@
 {
   "name": "lingua-go",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "scripts": {
     "generate:environment": "node scripts/generate-environment.mjs",
     "build:background": "esbuild src/extension-actions/background.ts --bundle --minify --format=iife --target=firefox115 --outfile=dist/lingua-go/browser/extension-actions/background.js",
