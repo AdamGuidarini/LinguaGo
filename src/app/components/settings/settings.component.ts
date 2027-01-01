@@ -17,13 +17,11 @@ import {
   map,
   Observable,
   of,
-  startWith,
   Subject,
   switchMap,
   take,
   tap,
-  throwError,
-  withLatestFrom
+  throwError
 } from 'rxjs';
 import { ITranslation } from '../../interfaces/global-transation-interfaces';
 import { Transaltor } from '../../interfaces/settings-interfaces';
@@ -71,42 +69,6 @@ export class SettingsComponent {
 
       return choice as Transaltor;
     })
-  );
-
-  libreTranslateUrlSubject = new Subject<string>();
-  libreTranslateUrl$: Observable<string> = this.libreTranslateUrlSubject.pipe(
-    withLatestFrom(this.settings$),
-    map(([url, settings]) => {
-      if (settings.libreTranslateUrl !== url) {
-        this.settingsService.saveSettings(
-          {
-            ...settings,
-            libreTranslateUrl: url
-          }
-        );
-      }
-
-      return url;
-    }),
-    startWith('')
-  );
-
-  libreTranslateKeySubject = new Subject<string>();
-  libreTranslateKey$ = this.libreTranslateKeySubject.pipe(
-    withLatestFrom(this.settings$),
-    map(([key, settings]) => {
-      if (settings.libreTranslateUrl !== key) {
-        this.settingsService.saveSettings(
-          {
-            ...settings,
-            libreTranslateKey: key
-          }
-        );
-      }
-
-      return key;
-    }),
-    startWith('')
   );
 
   importClickTrigger = new Subject<void>();
@@ -180,21 +142,15 @@ export class SettingsComponent {
 
   vm$ = combineLatest([
     this.selectedTranslator$,
-    this.libreTranslateUrl$,
-    this.libreTranslateKey$,
     this.settings$,
     this.firstSettings$
   ]).pipe(
     map(([
       selectedTranslator,
-      libreTranslateUrl,
-      libreTranslateKey,
       settings,
       firstSettings
     ]) => ({
       selectedTranslator,
-      libreTranslateUrl,
-      libreTranslateKey,
       settings,
       firstSettings
     }))
