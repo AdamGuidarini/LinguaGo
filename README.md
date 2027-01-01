@@ -16,7 +16,7 @@ See more: https://www.apertium.org/index.eng.html
 
 ### LibreTranslate
 
-LibreTranslate is another free and open source translation model, however it the base endpoint must requires a paid key. It can however be self-hosted or even run locally. Because of this restriction, users must provide their own URL and (optional) key for this option. The URL and API key can be entered in the extension's settings tab.
+LibreTranslate is another free and open source translation model. LinguaGo accesses it through the LinguaGo API, so the upstream URL and any required LibreTranslate credential are configured on the API server rather than in the extension.
 
 See more: https://libretranslate.com/
 
@@ -42,13 +42,42 @@ Alternatively, you can install the provided zip from [`releases`](https://github
 
 All other tools (Angular CLI, esbuild, web-ext, TypeScript) are installed locally by `yarn` from `yarn.lock`. The build uses `cp`, so on Windows use WSL or Git Bash.
 
-To fetch dependencies and build the extension, run:
+To fetch dependencies, run:
 ```bash
 yarn
+```
+
+### Development
+
+For a keyless localhost API, run:
+```bash
+yarn start:dev
+```
+
+If localhost requires a key, create `.env.local` (which is gitignored):
+```bash
+LINGUAGO_API_KEY=your-local-key
+```
+
+Then run `yarn start:dev`. A shell environment variable takes precedence over `.env.local`.
+
+### Production
+
+Set `LINGUAGO_API_KEY` in `.env.local` or your shell, then run:
+```bash
 yarn build
 ```
-The built extension will be places in `web-ext-artifacts/linguago-[version].zip`.
 
-The compiled files will be placed in `dist/lingua-go` and can be loaded into a browser from there if you prefer to run locally.
+Production builds fail if the key is missing. The built extension is placed in `web-ext-artifacts/linguago-[version].zip`, and the compiled files are placed in `dist/lingua-go`.
 
-You can also have web-ext load the extension into a browser for testing by running `yarn start`.
+You can load the existing compiled files into a browser without rebuilding by running `yarn start`.
+
+### GitHub release builds
+
+Add `LINGUAGO_API_KEY` as a secret in the repository or its `production` GitHub environment. The manual **Release build** workflow runs the tests and lint, builds the production extension, and uploads the ZIP as a workflow artifact. Protect the `production` environment and only run the workflow from trusted commits.
+
+### API key handling
+
+The build generates ignored environment files under `src/environments/`, and the client sends the key to the LinguaGo API as `x-api-key`. This is separate from any upstream LibreTranslate credential configured on the server.
+
+The key is embedded in the compiled extension and can be extracted from the ZIP. Treat it as an abuse deterrent, not as a replacement for server-side rate limiting or privileged credentials. The source ZIP command excludes `.env.local`, generated environment files, and Angular cache files. If CORS applies to your deployment, allow the `x-api-key` header in the API's preflight response.

@@ -7,6 +7,9 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   {
+    ignores: ['src/environments/*.generated.ts'],
+  },
+  {
     files: ["**/*.ts"],
     extends: [
       eslint.configs.recommended,

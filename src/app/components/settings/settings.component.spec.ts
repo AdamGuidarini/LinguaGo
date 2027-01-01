@@ -61,57 +61,6 @@ describe('SettingsComponent', () => {
         { translator: Transaltor.GOOGLE }
       );
     });
-
-    describe('libreTranslateUrl$ stream', () => {
-      it('should set the URL', () => {
-        const sub = subscribeSpyTo(component.libreTranslateUrl$);
-
-        component.libreTranslateUrlSubject.next(
-          'https://foo.com'
-        );
-
-        expect(sub.getLastValue()).toBe('https://foo.com');
-      });
-
-      it('should not update the URL if it has not changed', () => {
-        mockSettingsService.saveSettings.mockClear();
-
-        const sub = subscribeSpyTo(component.libreTranslateUrl$);
-
-        component.libreTranslateUrlSubject.next('https://foo.com');
-
-        expect(mockSettingsService.saveSettings)
-          .toHaveBeenCalledTimes(1);
-        expect(sub.getValueAt(1)).toBe('https://foo.com');
-
-        component.libreTranslateUrlSubject.next('https://foo.com');
-      });
-    });
-  });
-
-  describe('libreTranslateKey$ stream', () => {
-    it('should update the key', () => {
-      const sub = subscribeSpyTo(component.libreTranslateKey$);
-
-      component.libreTranslateKeySubject.next(
-        'hello'
-      );
-
-      expect(sub.getLastValue()).toBe('hello');
-    });
-
-    it('should not update the key if it has not changed', () => {
-      mockSettingsService.saveSettings.mockClear();
-
-      subscribeSpyTo(component.libreTranslateKey$);
-
-      component.libreTranslateKeySubject.next('foo');
-
-      expect(mockSettingsService.saveSettings)
-        .toHaveBeenCalledTimes(1);
-
-      component.libreTranslateKeySubject.next('foo');
-    });
   });
 
   describe('importClick$ stream', () => {
@@ -229,8 +178,6 @@ describe('SettingsComponent', () => {
       expect(Object.keys(sub.getFirstValue())).toStrictEqual(
         [
           'selectedTranslator',
-          'libreTranslateUrl',
-          'libreTranslateKey',
           'settings',
           'firstSettings'
         ]

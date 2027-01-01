@@ -20,6 +20,6 @@ export interface ITranslation {
 }
 
 export interface ITranslator {
-    getLanguages: () => Observable<ILanguage[]>;
+    getLanguages: (translator?: Transaltor) => Observable<ILanguage[]>;
     translate: (source: string, target: string, text: string) => Observable<ITranslation>
 }

@@ -1,21 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { subscribeSpyTo } from '@hirez_io/observer-spy';
 import { mock } from 'vitest-mock-extended';
 import { BehaviorSubject, firstValueFrom, of, take, throwError } from 'rxjs';
 import { ILanguage } from '../../interfaces/global-transation-interfaces';
 import { ISettings, Transaltor } from '../../interfaces/settings-interfaces';
-import { ApertiumService } from '../../services/apertium.service';
 import { DataService } from '../../services/data.service';
 import { GoogleTranslateService } from '../../services/google.service';
-import { LibreTranslateService } from '../../services/libre-translate.service';
+import { LinguagoService } from '../../services/linguago.service';
 import { SettingsService } from '../../services/settings.service';
 import { TabsService } from '../../services/tabs.service';
 import { TranslationComponent } from './translation.component';
 
-const mockApertiumService = mock<ApertiumService>();
-const mockLibreTranslateService = mock<LibreTranslateService>();
+const mockLinguagoService = mock<LinguagoService>();
 const mockGoogleTranslateService = mock<GoogleTranslateService>();
 const mockSettingsService = mock<SettingsService>();
 const mockTabsService = mock<TabsService>();
@@ -38,10 +36,7 @@ describe('TranslationComponent', () => {
     mockSettingsBS = new BehaviorSubject<ISettings>(
       { translator: Transaltor.APERTIUM }
     );
-    mockApertiumService.getLanguages.mockReturnValue(
-      of(langList)
-    );
-    mockLibreTranslateService.getLanguages.mockReturnValue(
+    mockLinguagoService.getLanguages.mockReturnValue(
       of(langList)
     );
     mockGoogleTranslateService.getLanguages.mockReturnValue(
@@ -66,8 +61,7 @@ describe('TranslationComponent', () => {
     }
 
     component = new TranslationComponent(
-      mockApertiumService,
-      mockLibreTranslateService,
+      mockLinguagoService,
       mockGoogleTranslateService,
       mockSettingsService,
       mockTabsService,
@@ -105,18 +99,18 @@ describe('TranslationComponent', () => {
   });
 
   describe('languages stream', () => {
-    it('should populate languages from Apertium', () => {
+    it('should populate languages via the Linguago API when Apertium is selected', () => {
       subscribeSpyTo(component.languages$);
       mockSettingsBS.next({ translator: Transaltor.APERTIUM });
 
-      expect(mockApertiumService.getLanguages).toHaveBeenCalled();
+      expect(mockLinguagoService.getLanguages).toHaveBeenCalled();
     });
 
-    it('should get languages from Libretranslate', () => {
+    it('should get languages via the Linguago API when Libretranslate is selected', () => {
       subscribeSpyTo(component.languages$);
       mockSettingsBS.next({ translator: Transaltor.LIBRETRANSLATE });
 
-      expect(mockLibreTranslateService.getLanguages).toHaveBeenCalled();
+      expect(mockLinguagoService.getLanguages).toHaveBeenCalled();
     });
 
     it('should get languages from Google', () => {
@@ -127,7 +121,7 @@ describe('TranslationComponent', () => {
     });
 
     it('should log if it cannot retrieve languages', () => {
-      mockApertiumService.getLanguages.mockReturnValue(
+      mockLinguagoService.getLanguages.mockReturnValue(
         throwError(() => new Error('Oh no!'))
       );
 
@@ -205,17 +199,20 @@ describe('TranslationComponent', () => {
 
   describe('translate$ stream', () => {
     beforeEach(() => {
-      mockApertiumService.translate.mockReturnValue(
+      vi.useFakeTimers();
+
+      mockLinguagoService.translate.mockReturnValue(
         of({ result: 'Hola' } as any)
       );
       mockGoogleTranslateService.translate.mockReturnValue(
         of({ result: 'Hallo' } as any)
       );
-      mockLibreTranslateService.translate.mockReturnValue(
-        of({ result: 'Salve' } as any)
-      );
 
       mockTabsService.changeTab(0);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
     });
 
     it('should not translate if there is no source', async () => {
@@ -225,10 +222,10 @@ describe('TranslationComponent', () => {
 
       await firstValueFrom(component.translate$);
 
-      expect(mockApertiumService.translate).not.toHaveBeenCalled();
+      expect(mockLinguagoService.translate).not.toHaveBeenCalled();
     });
 
-    it('should translate - Apertium', () => {
+    it('should translate via the Linguago API - Apertium', () => {
       const sub = subscribeSpyTo(component.translate$);
 
       mockSettingsBS.next({ translator: Transaltor.APERTIUM });
@@ -236,23 +233,28 @@ describe('TranslationComponent', () => {
       component.sourceSubject.next('eng');
       component.targetSubject.next('spa');
       component.textToTranslateSubject.next('Hello');
+      vi.advanceTimersByTime(400);
       component.translateSubject.next();
 
       expect(sub.getValues().find((res) => res)).toStrictEqual({ result: 'Hola', key: expect.any(String), timestamp: expect.stringContaining(':') });
-      expect(mockApertiumService.translate).toHaveBeenCalled();
+      expect(mockLinguagoService.translate).toHaveBeenCalled();
     });
 
-    it('should translate - LibreTranslate', () => {
+    it('should translate via the Linguago API - LibreTranslate', () => {
       const sub = subscribeSpyTo(component.translate$);
 
+      mockLinguagoService.translate.mockReturnValueOnce(
+        of({ result: 'Salve' } as any)
+      );
       mockSettingsBS.next({ translator: Transaltor.LIBRETRANSLATE });
       component.sourceSubject.next('eng');
       component.targetSubject.next('it');
       component.textToTranslateSubject.next('Hello');
+      vi.advanceTimersByTime(400);
       component.translateSubject.next();
 
       expect(sub.getValues().find((res) => res)).toStrictEqual({ result: 'Salve', key: expect.any(String), timestamp: expect.stringContaining(':') });
-      expect(mockLibreTranslateService.translate).toHaveBeenCalled();
+      expect(mockLinguagoService.translate).toHaveBeenCalled();
     });
 
     it('should translate - GoogleTranslate', () => {
@@ -262,6 +264,7 @@ describe('TranslationComponent', () => {
       component.sourceSubject.next('eng');
       component.targetSubject.next('nl');
       component.textToTranslateSubject.next('Hello');
+      vi.advanceTimersByTime(400);
       component.translateSubject.next();
 
       expect(sub.getLastValue()).toStrictEqual(
@@ -275,13 +278,14 @@ describe('TranslationComponent', () => {
       const sub = subscribeSpyTo(component.error$);
 
       mockSettingsBS.next({ translator: Transaltor.APERTIUM });
-      mockApertiumService.translate.mockReturnValueOnce(
+      mockLinguagoService.translate.mockReturnValueOnce(
         throwError(() => new Error('Oh no!'))
       );
 
       component.sourceSubject.next('eng');
       component.targetSubject.next('nl');
       component.textToTranslateSubject.next('Hello');
+      vi.advanceTimersByTime(400);
       component.translateSubject.next();
 
       expect(sub.getLastValue()).toBe('Translation failed with error: Oh no!');

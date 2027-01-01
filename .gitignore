@@ -4,3 +4,5 @@ dist
 web-ext-artifacts
 coverage
 linguago*.zip
+.env.local
+src/environments/*.generated.ts
