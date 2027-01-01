@@ -36,7 +36,7 @@
     "primeicons": "^7.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
-    "zone.js": "~0.15.1"
+    "zone.js": "~0.16.3"
   },
   "devDependencies": {
     "@angular-eslint/builder": "22.8.0",
@@ -47,7 +47,7 @@
     "@hirez_io/observer-spy": "^2.2.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/luxon": "^3.7.6",
-    "@types/node": "^24.0.15",
+    "@types/node": "^26.6.11",
     "@types/webextension-polyfill": "^0.12.6",
     "@vitest/coverage-v8": "^5.0.5",
     "angular-eslint": "22.6.0",
@@ -59,7 +59,7 @@
     "vite": "^6.4.0",
     "vitest": "^5.0.5",
     "vitest-mock-extended": "^6.0.1",
-    "web-ext": "^8.8.0",
+    "web-ext": "^10.8.0",
     "webextension-polyfill": "^0.12.0"
   }
 }
